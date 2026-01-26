@@ -36,3 +36,5 @@ class ProblemOntologyDomain(ConstraintDomain):
             minimal_change_to_flip=None,
             metrics_used=metrics
         )
+    
+    
