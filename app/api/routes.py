@@ -14,16 +14,70 @@ from app.domains.domain_07_measurement_statistics import MeasurementStatisticsDo
 from app.domains.domain_08_temporal_feasibility import TemporalFeasibilityDomain
 from app.domains.domain_09_economic_dominance import EconomicDominanceDomain
 
-router = APIRouter()
+router = APIRouter(
+    tags=["Physics GuardRail"],
+)
 
 
-@router.post("/evaluate", response_model=dict)
+@router.post(
+    "/evaluate",
+    response_model=dict,
+    summary="Evaluate quantum feasibility using Physics GuardRail",
+    description="""
+Evaluates whether **quantum computing should be adopted, rejected, or limited to research**
+for a given problem using the **Physics GuardRail constraint-closure engine**.
+
+---
+
+### 🔹 What happens internally
+The input is evaluated sequentially across **nine deterministic constraint domains**:
+
+1. **Problem Ontology**
+2. **Classical Computation Ceiling**
+3. **Business Feasibility**
+4. **Data & Information Geometry**
+5. **Quantum Resource Requirements**
+6. **Noise, Errors & Thermodynamics**
+7. **Measurement & Statistics**
+8. **Temporal Feasibility**
+9. **Economic Dominance**
+
+Each domain may:
+- Pass
+- Signal **Research Only**
+- Trigger a **Hard Failure**
+
+The engine then produces a **final, auditable verdict**.
+
+---
+
+### 🔹 Possible Final Verdicts
+- **NO_GO** — Quantum is invalid under current constraints
+- **RESEARCH_TRACK** — Valid only for experimental research
+- **STRATEGIC_QUANTUM_SHIFT** — Quantum adoption is justified
+
+---
+
+### 🔐 Authentication
+This endpoint is protected using an **API key**.
+"""
+)
 def evaluate_guardrail(
     input_data: GuardrailInput,
     client=Depends(verify_api_key)
 ):
+    """
+    Deterministic + Observational Physics GuardRail Evaluation
+
+    - Accepts constraint-rich JSON input
+    - Applies strict sequential elimination
+    - Produces a fully traceable decision object
+    """
+
+    # Initialize observation context (for traceability & future extensions)
     observation_context = ObservationContext()
 
+    # Register all constraint domains in execution order
     domains = [
         ProblemOntologyDomain(),
         ClassicalComputationCeilingDomain(),
@@ -36,11 +90,11 @@ def evaluate_guardrail(
         EconomicDominanceDomain(),
     ]
 
+    # Run the constraint-closure engine
     engine = ConstraintClosureEngine(domains)
     result = engine.evaluate(input_data, observation_context)
 
-    # Attach client metadata
+    # Attach client metadata (useful for audit / QSaaS usage)
     result["client"] = client
 
     return result
-
